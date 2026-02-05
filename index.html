@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Amor Run: Especial Edition 💖</title>
+    <style>
+        :root {
+            --pink: #ff8fab;
+            --dark-pink: #fb6f92;
+            --sky: #a8d8ff;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Courier New', Courier, monospace;
+            background-color: var(--sky);
+            touch-action: none;
+        }
+
+        #game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(to bottom, #a8d8ff 0%, #ffe5ec 100%);
+        }
+
+        #score {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--dark-pink);
+            z-index: 5;
+            text-shadow: 2px 2px white;
+        }
+
+        #player {
+            position: absolute;
+            bottom: 100px;
+            left: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform: translateX(-50%);
+            transition: left 0.1s ease-out;
+            z-index: 3;
+            cursor: pointer;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 30px;
+            user-select: none;
+            z-index: 2;
+        }
+
+        .cloud {
+            position: absolute;
+            background: white;
+            border-radius: 50px;
+            opacity: 0.6;
+            z-index: 1;
+        }
+
+        /* Chão decorativo */
+        .grass {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 100px;
+            background: #7fc97f;
+            border-top: 8px solid #5da35d;
+        }
+
+        /* Mensagem de Vitória */
+        #victory-screen {
+            position: fixed;
+            inset: 0;
+            background: rgba(255, 143, 171, 0.95);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            z-index: 100;
+            animation: fadeIn 0.5s;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            max-width: 80%;
+            color: #444;
+        }
+
+        h1 { color: var(--dark-pink); margin-top: 0; }
+        
+        button {
+            background: var(--dark-pink);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Controles Mobile */
+        #mobile-controls {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+            z-index: 10;
+        }
+
+        .ctrl-btn {
+            width: 80px;
+            height: 80px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 50%;
+            border: 2px solid var(--dark-pink);
+            font-size: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div id="score">Corações: 0 / 10</div>
+    <div id="player">👨🏻‍💻</div>
+    <div class="grass"></div>
+
+    <div id="mobile-controls">
+        <div class="ctrl-btn" id="leftBtn">⬅️</div>
+        <div class="ctrl-btn" id="rightBtn">➡️</div>
+    </div>
+</div>
+
+<div id="victory-screen">
+    <div class="card">
+        <h1>VOCÊ VENCEU! 🏆</h1>
+        <p>Tu pegaste todos os corações, Flavio!</p>
+        <p>Mas o mais importante tu já tens faz tempo:</p>
+        <h2 style="color: var(--dark-pink);">O MEU! ❤️</h2>
+        <p>Obrigada por ser meu porto seguro e meu player 1 favorito.</p>
+        <p><strong>Com todo amor, Jheniffer 🎮✨</strong></p>
+        <button onclick="location.reload()">Jogar de Novo</button>
+    </div>
+</div>
+
+<script>
+    const container = document.getElementById('game-container');
+    const player = document.getElementById('player');
+    const scoreElement = document.getElementById('score');
+    const victoryScreen = document.getElementById('victory-screen');
+
+    let score = 0;
+    let playerX = window.innerWidth / 2;
+    const gameWidth = window.innerWidth;
+    const winScore = 10;
+    let gameActive = true;
+
+    // Movimentação
+    function updatePlayerPos() {
+        player.style.left = playerX + 'px';
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (!gameActive) return;
+        if (e.key === 'ArrowLeft' && playerX > 50) playerX -= 30;
+        if (e.key === 'ArrowRight' && playerX < gameWidth - 50) playerX += 30;
+        updatePlayerPos();
+    });
+
+    // Controles Touch
+    document.getElementById('leftBtn').addEventListener('touchstart', () => { if(playerX > 50) playerX -= 40; updatePlayerPos(); });
+    document.getElementById('rightBtn').addEventListener('touchstart', () => { if(playerX < gameWidth - 50) playerX += 40; updatePlayerPos(); });
+
+    // Criar nuvens decorativas
+    for (let i = 0; i < 5; i++) {
+        const cloud = document.createElement('div');
+        cloud.className = 'cloud';
+        cloud.style.width = Math.random() * 100 + 50 + 'px';
+        cloud.style.height = '30px';
+        cloud.style.top = Math.random() * 200 + 'px';
+        cloud.style.left = Math.random() * gameWidth + 'px';
+        container.appendChild(cloud);
+    }
+
+    function createHeart() {
+        if (!gameActive) return;
+
+        const heart = document.createElement('div');
+        heart.className = 'heart';
+        heart.innerHTML = ['❤️', '💖', '💝', '✨', '🌸'][Math.floor(Math.random() * 5)];
+        heart.style.left = Math.random() * (gameWidth - 30) + 'px';
+        heart.style.top = '-50px';
+        container.appendChild(heart);
+
+        let top = -50;
+        const fallSpeed = Math.random() * 2 + 3;
+
+        const fallInterval = setInterval(() => {
+            if (!gameActive) {
+                clearInterval(fallInterval);
+                heart.remove();
+                return;
+            }
+
+            top += fallSpeed;
+            heart.style.top = top + 'px';
+
+            // Checar Colisão
+            const pRect = player.getBoundingClientRect();
+            const hRect = heart.getBoundingClientRect();
+
+            if (
+                hRect.bottom > pRect.top &&
+                hRect.top < pRect.bottom &&
+                hRect.left < pRect.right &&
+                hRect.right > pRect.left
+            ) {
+                score++;
+                scoreElement.innerHTML = `Corações: ${score} / ${winScore}`;
+                clearInterval(fallInterval);
+                heart.remove();
+                checkWin();
+            }
+
+            // Remover se sair da tela
+            if (top > window.innerHeight) {
+                clearInterval(fallInterval);
+                heart.remove();
+            }
+        }, 20);
+    }
+
+    function checkWin() {
+        if (score >= winScore) {
+            gameActive = false;
+            victoryScreen.style.display = 'flex';
+        }
+    }
+
+    // Gerar corações periodicamente
+    setInterval(createHeart, 1000);
+
+</script>
+</body>
+  </html>
+  
